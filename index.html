@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="مسیر من؛ برنامه شخصی اهداف، وظایف و پیشرفت">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>مسیر من | My Path</title>
+  <style>
+    :root{--bg:#0b1120;--panel:#131c2e;--panel2:#1a263b;--text:#f4f7fb;--muted:#9ba9bd;--line:#26344b;--green:#34d399;--gold:#fbbf24;--blue:#60a5fa;--red:#fb7185}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 85% -10%,#1d3552 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;line-height:1.7}
+    button,input,textarea,select{font:inherit} button{cursor:pointer}
+    .wrap{max-width:760px;margin:auto;padding:20px 16px 90px}
+    header{display:flex;align-items:center;gap:14px;padding:12px 0 22px}
+    .avatar{width:72px;height:72px;border-radius:22px;object-fit:cover;border:2px solid #40516b;box-shadow:0 8px 24px #0005}
+    h1{font-size:23px;margin:0} .sub{color:var(--muted);font-size:13px}
+    .brand{margin-right:auto;text-align:left;color:#cbd5e1;font-weight:bold;letter-spacing:1px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .card{background:linear-gradient(145deg,var(--panel),#101929);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 10px 28px #0002}
+    .stat small,.muted{color:var(--muted)} .stat strong{display:block;font-size:25px;margin-top:3px}
+    .gold{color:var(--gold)} .green{color:var(--green)} .blue{color:var(--blue)}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    h2{font-size:17px;margin:0} .btn{border:0;border-radius:12px;padding:9px 13px;background:var(--green);color:#06251c;font-weight:bold}
+    .btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+    .btn.small{font-size:12px;padding:6px 10px}.btn.danger{background:#482333;color:#fecdd3}
+    .progress{height:9px;border-radius:99px;background:#26344b;overflow:hidden;margin:9px 0}
+    .progress span{display:block;height:100%;background:linear-gradient(90deg,#10b981,#6ee7b7);border-radius:99px}
+    .goal,.task{padding:12px 0;border-top:1px solid var(--line)} .goal:first-child,.task:first-child{border-top:0}
+    .row{display:flex;align-items:center;gap:10px}.row .grow{flex:1;min-width:0}
+    .title{font-weight:bold;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted)}
+    .check{width:22px;height:22px;accent-color:#34d399;flex:none}
+    .tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}
+    .tab{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:8px 13px}
+    .tab.active{background:#164e43;color:#a7f3d0;border-color:#227b68}
+    .view{display:none}.view.active{display:block}
+    .field{display:grid;gap:5px;margin:10px 0}.field label{font-size:13px;color:var(--muted)}
+    input,textarea,select{width:100%;background:#0d1626;color:var(--text);border:1px solid #33445f;border-radius:11px;padding:11px;outline:none}
+    textarea{min-height:75px;resize:vertical}.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .empty{color:var(--muted);font-size:13px;padding:14px 0;text-align:center}
+    .badge{font-size:11px;color:#fde68a;background:#493a18;border-radius:99px;padding:3px 8px}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e5fff5;color:#064e3b;padding:10px 16px;border-radius:12px;box-shadow:0 8px 30px #0006;display:none;z-index:5}
+    .foot{text-align:center;color:#718096;font-size:11px;padding:12px}
+    @media(min-width:620px){.grid.stats{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="avatar" src="profile.jpg" alt="تصویر پروفایل امیرمحمد">
+    <div><h1>خوش آمدی، امیرمحمد 👋</h1><div class="sub" id="todayText">هر روز یک قدم به جلو</div></div>
+    <div class="brand">MY PATH</div>
+  </header>
+
+  <div class="grid stats">
+    <div class="card stat"><small>امتیاز کل</small><strong class="gold" id="xpTotal">۰ XP</strong></div>
+    <div class="card stat"><small>سطح فعلی</small><strong id="level">۱</strong><small id="levelName">شروع‌کننده</small></div>
+    <div class="card stat"><small>اهداف فعال</small><strong id="activeGoals">۰</strong></div>
+    <div class="card stat"><small>کارهای امروز</small><strong id="todayDone">۰/۰</strong></div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="home">خانه</button>
+    <button class="tab" data-view="goals">اهداف</button>
+    <button class="tab" data-view="tasks">وظایف روزانه</button>
+    <button class="tab" data-view="records">دستاوردها</button>
+  </nav>
+
+  <main>
+    <section class="view active" id="home">
+      <div class="card">
+        <div class="section-head"><h2>پیشرفت امروز</h2><span class="badge" id="todayPercent">۰٪</span></div>
+        <div class="progress"><span id="todayBar" style="width:0%"></span></div>
+        <div class="meta" id="todaySummary">هنوز وظیفه‌ای برای امروز ثبت نکرده‌ای.</div>
+      </div>
+      <div class="card">
+        <div class="section-head"><h2>اهداف در حال انجام</h2><button class="btn small" onclick="showView('goals')">مشاهده همه</button></div>
+        <div id="homeGoals"></div>
+      </div>
+      <div class="card">
+        <div class="section-head"><h2>کارهای امروز</h2><button class="btn small" onclick="showView('tasks')">مدیریت</button></div>
+        <div id="homeTasks"></div>
+      </div>
+      <div class="card">
+        <h2>مسیر پیشرفت سطح</h2>
+        <div class="row" style="justify-content:space-between;margin-top:10px"><b id="levelProgressText">۰ / ۱۰۰ XP</b><span class="meta">سطح بعدی</span></div>
+        <div class="progress"><span id="levelBar" style="width:0%"></span></div>
+      </div>
+    </section>
+
+    <section class="view" id="goals">
+      <div class="card">
+        <div class="section-head"><h2>افزودن هدف جدید</h2></div>
+        <form id="goalForm">
+          <div class="field"><label>عنوان هدف</label><input id="goalTitle" required placeholder="مثلاً ساخت ۱۰ ویدئو"></div>
+          <div class="field"><label>تعداد کل / معیار هدف</label><input id="goalTotal" type="number" min="1" value="10" required></div>
+          <div class="field"><label>مهلت (اختیاری)</label><input id="goalDue" type="date"></div>
+          <div class="field"><label>توضیحات (اختیاری)</label><textarea id="goalNote" placeholder="جزئیات هدف..."></textarea></div>
+          <button class="btn" type="submit">＋ ثبت هدف</button>
+        </form>
+      </div>
+      <div class="card"><h2>فهرست اهداف</h2><div id="goalList"></div></div>
+    </section>
+
+    <section class="view" id="tasks">
+      <div class="card">
+        <div class="section-head"><h2>برنامه امروز</h2><span class="badge">هر کار = ۱۰ XP</span></div>
+        <form id="taskForm">
+          <div class="field"><label>کار موردنظر</label><input id="taskTitle" required placeholder="مثلاً ۲۰ دقیقه مطالعه"></div>
+          <div class="field"><label>تاریخ انجام</label><input id="taskDate" type="date" required></div>
+          <button class="btn" type="submit">＋ افزودن وظیفه</button>
+        </form>
+      </div>
+      <div class="card"><div class="section-head"><h2>وظایف امروز</h2><span class="meta" id="taskCount"></span></div><div id="taskList"></div></div>
+    </section>
+
+    <section class="view" id="records">
+      <div class="card">
+        <h2>دستاوردهای تو 🏆</h2>
+        <p class="muted">هر قدم کوچک، بخشی از پیشرفت توست.</p>
+        <div class="grid">
+          <div class="stat"><small>کارهای تکمیل‌شده</small><strong id="completedTasks">۰</strong></div>
+          <div class="stat"><small>اهداف تکمیل‌شده</small><strong id="completedGoals">۰</strong></div>
+        </div>
+        <div id="achievementList"></div>
+      </div>
+      <div class="card">
+        <h2>پشتیبان‌گیری</h2><p class="meta">از اطلاعاتت یک فایل پشتیبان JSON بگیر یا آن را بازیابی کن.</p>
+        <div class="form-actions"><button class="btn secondary" id="exportBtn">خروجی گرفتن</button><label class="btn secondary" for="importFile">بازیابی فایل</label><input id="importFile" type="file" accept="application/json" hidden></div>
+      </div>
+    </section>
+  </main>
+  <div class="foot">مسیر من · هر روز یک قدم به جلو</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let state={goals:[],tasks:[],xp:0,events:[]};
+try{const saved=localStorage.getItem('masireManData');if(saved)state={...state,...JSON.parse(saved)}}catch(e){}
+function save(){localStorage.setItem('masireManData',JSON.stringify(state));render()}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2100)}
+function showView(name){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===name))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+function addXP(n,reason){state.xp+=n;state.events.unshift({date:today(),text:reason,xp:n});toast(`آفرین! ${fa(n)} امتیاز گرفتی`)}
+$('goalForm').addEventListener('submit',e=>{e.preventDefault();state.goals.unshift({id:crypto.randomUUID(),title:$('goalTitle').value.trim(),total:Math.max(1,+$('goalTotal').value),done:0,due:$('goalDue').value,note:$('goalNote').value.trim(),completed:false});e.target.reset();$('goalTotal').value=10;save();toast('هدف جدید ثبت شد')});
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();state.tasks.unshift({id:crypto.randomUUID(),title:$('taskTitle').value.trim(),date:$('taskDate').value,done:false});$('taskTitle').value='';save();toast('وظیفه اضافه شد')});
+function completeTask(id,checked){const t=state.tasks.find(x=>x.id===id);if(!t)return;if(checked&&!t.done){t.done=true;addXP(10,'انجام وظیفه: '+t.title)}else if(!checked&&t.done){t.done=false;state.xp=Math.max(0,state.xp-10);state.events.unshift({date:today(),text:'اصلاح تیک وظیفه: '+t.title,xp:-10})}save()}
+function goalStep(id,delta){const g=state.goals.find(x=>x.id===id);if(!g)return;const old=g.done;g.done=Math.max(0,Math.min(g.total,g.done+delta));if(old<g.total&&g.done===g.total&&!g.completed){g.completed=true;addXP(100,'تکمیل هدف: '+g.title)}else if(old===g.total&&g.done<g.total){g.completed=false}save()}
+function deleteGoal(id){if(!confirm('این هدف حذف شود؟'))return;state.goals=state.goals.filter(x=>x.id!==id);save()}
+function deleteTask(id){if(!confirm('این وظیفه حذف شود؟'))return;const t=state.tasks.find(x=>x.id===id);if(t?.done)state.xp=Math.max(0,state.xp-10);state.tasks=state.tasks.filter(x=>x.id!==id);save()}
+function goalMarkup(g){let pct=Math.round(g.done/g.total*100);return `<div class="goal"><div class="row"><div class="grow"><div class="title">${esc(g.title)}</div><div class="meta">${g.due?'مهلت: '+esc(g.due):'بدون مهلت'} · ${fa(g.done)} از ${fa(g.total)}</div></div>${g.completed?'<span class="badge">تکمیل شد</span>':''}</div><div class="progress"><span style="width:${pct}%"></span></div><div class="row"><span class="meta">${fa(pct)}٪ پیشرفت</span><span class="grow"></span><button class="btn small secondary" onclick="goalStep('${g.id}',-1)">−</button><button class="btn small" onclick="goalStep('${g.id}',1)">＋ یک مورد</button><button class="btn small danger" onclick="deleteGoal('${g.id}')">حذف</button></div></div>`}
+function taskMarkup(t){return `<div class="task row"><input class="check" type="checkbox" ${t.done?'checked':''} onchange="completeTask('${t.id}',this.checked)"><div class="grow"><div class="title" style="${t.done?'text-decoration:line-through;color:#8da0b7':''}">${esc(t.title)}</div><div class="meta">${t.done?'انجام‌شده · +۱۰ XP':'انجام‌نشده · ۱۰ XP'}</div></div><button class="btn small danger" onclick="deleteTask('${t.id}')">×</button></div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const active=state.goals.filter(g=>!g.completed),todayTasks=state.tasks.filter(t=>t.date===today()),done=todayTasks.filter(t=>t.done).length,pct=todayTasks.length?Math.round(done/todayTasks.length*100):0;
+ $('todayText').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+ $('xpTotal').textContent=fa(state.xp)+' XP';const level=Math.floor(state.xp/100)+1,within=state.xp%100;
+ $('level').textContent=fa(level);$('levelName').textContent=level<3?'شروع‌کننده':level<6?'در مسیر رشد':level<10?'پیشرو':'استاد مسیر';
+ $('activeGoals').textContent=fa(active.length);$('todayDone').textContent=fa(done)+'/'+fa(todayTasks.length);
+ $('todayPercent').textContent=fa(pct)+'٪';$('todayBar').style.width=pct+'%';$('todaySummary').textContent=todayTasks.length?`${fa(done)} کار از ${fa(todayTasks.length)} کار امروز انجام شده است.`:'هنوز وظیفه‌ای برای امروز ثبت نکرده‌ای.';
+ $('levelProgressText').textContent=fa(within)+' / ۱۰۰ XP';$('levelBar').style.width=within+'%';
+ $('homeGoals').innerHTML=active.length?active.slice(0,3).map(goalMarkup).join(''):'<div class="empty">هنوز هدفی ثبت نکرده‌ای.</div>';
+ $('goalList').innerHTML=state.goals.length?state.goals.map(goalMarkup).join(''):'<div class="empty">اولین هدفت را اضافه کن.</div>';
+ $('homeTasks').innerHTML=todayTasks.length?todayTasks.slice(0,5).map(taskMarkup).join(''):'<div class="empty">برای امروز وظیفه‌ای ثبت نشده.</div>';
+ $('taskList').innerHTML=todayTasks.length?todayTasks.map(taskMarkup).join(''):'<div class="empty">برای امروز وظیفه‌ای ثبت نشده.</div>';
+ $('taskCount').textContent=fa(done)+' از '+fa(todayTasks.length)+' انجام‌شده';
+ $('completedTasks').textContent=fa(state.tasks.filter(t=>t.done).length);$('completedGoals').textContent=fa(state.goals.filter(g=>g.completed).length);
+ $('achievementList').innerHTML=state.events.length?'<div style="margin-top:14px">'+state.events.slice(0,12).map(ev=>`<div class="task row"><div class="grow"><div>${esc(ev.text)}</div><div class="meta">${esc(ev.date)}</div></div><b class="${ev.xp>=0?'gold':'muted'}">${ev.xp>0?'+':''}${fa(ev.xp)} XP</b></div>`).join('')+'</div>':'<div class="empty">هنوز دستاوردی ثبت نشده است.</div>';
+}
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='masire-man-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.goals)||!Array.isArray(data.tasks))throw Error();state={...state,...data};save();toast('اطلاعات بازیابی شد')}catch{toast('فایل پشتیبان معتبر نیست')}e.target.value=''};
+$('taskDate').value=today();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
